@@ -14,6 +14,9 @@ function App() {
   const [copyMessage, setCopyMessage] = useState("");
   const [history, setHistory] = useState([]);
 
+  const API_BASE_URL =
+    import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+
   const supportedCards = useMemo(
     () => [
       {
@@ -61,7 +64,7 @@ check_number(7)`;
     setExplanation("");
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/translate", {
+      const response = await fetch(`${API_BASE_URL}/translate`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -87,7 +90,8 @@ check_number(7)`;
         sourceLanguage,
         targetLanguage,
         inputPreview: inputCode.trim().slice(0, 120) || "No input",
-        outputPreview: (data.translated_code || "").trim().slice(0, 120) || "No output",
+        outputPreview:
+          (data.translated_code || "").trim().slice(0, 120) || "No output",
         timestamp: new Date().toLocaleString(),
       };
 
@@ -105,7 +109,7 @@ check_number(7)`;
       await navigator.clipboard.writeText(translatedCode);
       setCopyMessage("Copied.");
       setTimeout(() => setCopyMessage(""), 1800);
-    } catch (error) {
+    } catch {
       setCopyMessage("Copy failed.");
       setTimeout(() => setCopyMessage(""), 1800);
     }
@@ -116,7 +120,7 @@ check_number(7)`;
       await navigator.clipboard.writeText(explanation);
       setCopyMessage("Explanation copied.");
       setTimeout(() => setCopyMessage(""), 1800);
-    } catch (error) {
+    } catch {
       setCopyMessage("Copy failed.");
       setTimeout(() => setCopyMessage(""), 1800);
     }
@@ -289,7 +293,9 @@ check_number(7)`;
           </div>
 
           {history.length === 0 ? (
-            <p className="empty-text">No translations yet. Run a translation to populate history.</p>
+            <p className="empty-text">
+              No translations yet. Run a translation to populate history.
+            </p>
           ) : (
             <div className="history-list">
               {history.map((item) => (
@@ -300,8 +306,12 @@ check_number(7)`;
                     </strong>
                     <span>{item.timestamp}</span>
                   </div>
-                  <p><span>Input:</span> {item.inputPreview}</p>
-                  <p><span>Output:</span> {item.outputPreview}</p>
+                  <p>
+                    <span>Input:</span> {item.inputPreview}
+                  </p>
+                  <p>
+                    <span>Output:</span> {item.outputPreview}
+                  </p>
                 </div>
               ))}
             </div>
